@@ -6,7 +6,8 @@ import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -19,11 +20,10 @@ import static me.derluuz.playtimeplus.utils.FormatPlaytime.formatPlaytime;
 public class RootCommand {
 
     // Suggest all known players (online + offline cache)
-    private static final SuggestionProvider<CommandSourceStack> ALL_PLAYERS = (context, builder) -> {
-        return SharedSuggestionProvider.suggest(
-                OfflinePlayerUtils.getAllOfflinePlayerNames(context.getSource().getServer()),
-                builder);
-    };
+    private static final SuggestionProvider<CommandSourceStack> ALL_PLAYERS = SuggestionProviders.serverOnly(
+            (server, context, builder) -> SuggestionContext.suggest(
+                    OfflinePlayerUtils.getAllOfflinePlayerNames(server),
+                    builder));
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher,
             net.minecraft.commands.CommandBuildContext registryAccess,
